@@ -6,7 +6,7 @@
 #include <FastLED.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#include <avr/pgmspace.h>
+// #include <avr/pgmspace.h>
 
 // Hardware Setup
 #define SCREEN_W 128 // OLED display width, in pixels
@@ -65,7 +65,7 @@ enum Rot : uint8_t {
 CRGB leds[NUM_LEDS];
 
 // {0, R, 2, L}
-const uint16_t PIECES[7][4] PROGMEM = {
+const uint16_t PIECES[7][4] = {
   {0x0F00, 0x2222, 0x00F0, 0x4444},  // I
   {0x8E00, 0x6440, 0x0E20, 0x44C0},  // J
   {0x2E00, 0x4460, 0x0E80, 0xC440},  // L
@@ -76,7 +76,7 @@ const uint16_t PIECES[7][4] PROGMEM = {
 };
 
 // https://tetris.wiki/Super_Rotation_System
-const uint8_t KICKS_CW[2][4][5] PROGMEM = {
+const uint8_t KICKS_CW[2][4][5] = {
   { // JLSTZ
     {0x88, 0x78, 0x79, 0x86, 0x76},  // 0 -> R
     {0x88, 0x98, 0x97, 0x8A, 0x9A},  // R -> 2
@@ -103,7 +103,7 @@ const CRGB PIECE_COLOR[8] = {
   CRGB::Black           // None
 };
 
-const uint16_t LINE_SCORES[5] PROGMEM = {0, 100, 300, 500, 800};
+const uint16_t LINE_SCORES[5] = {0, 100, 300, 500, 800};
 
 struct PieceState {
   Piece piece;
@@ -118,9 +118,9 @@ uint16_t board[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 PieceState curr;
 Piece held = NONE;
 
-uint8_t bag[7];
+Piece bag[7];
 uint8_t bag_idx = 7;
-uint8_t next_bag[7];
+Piece next_bag[7];
 bool next_bag_ready = false;
 
 uint32_t score = 0;
@@ -143,15 +143,15 @@ bool prev_ccw = false, prev_cw = false;
 static inline int16_t cellX(int8_t c) { return BOARD_X + CELL_PX * c + 1; }
 static inline int16_t cellY(int8_t r) { return BOARD_Y + CELL_PX * (BOARD_H - 1 - r) + 1; }
 
-static void shuffleBag(uint8_t *b) {
+static void shuffleBag(Piece *b) {
   for (uint8_t i = 0; i < 7; i++) {
-    b[i] = i;
+    b[i] = static_cast<Piece>(i);
   }
   for (uint8_t i = 6; i > 0; i--) {
     uint8_t j = random(i + 1);
     uint8_t t = b[i];
     b[i] = b[j];
-    b[j] = t;
+    b[j] = static_cast<Piece>(t);
   }
 }
 
@@ -244,7 +244,7 @@ static bool tryMove(PieceState &p, int8_t dr, int8_t dc) {
 }
 
 static bool tryRotate(PieceState &p, int8_t dir) {
-  Rot to = (p.rot + dir + 4) % 4;
+  Rot to = static_cast<Rot>((p.rot + dir + 4) % 4);
 
   if (p.piece == O) {
     p.rot = to;
